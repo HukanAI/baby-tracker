@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#5b8dee">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Krmení">
+  <link rel="apple-touch-icon" href="icon-192.png">
+<title>🍼 Krmení miminka</title>
+<style>
+  :root {
+    --bg: #f0f4ff;
+    --card: #ffffff;
+    --primary: #5b8dee;
+    --primary-dark: #3a6fd8;
+    --poop: #a0714f;
+    --poop-light: #f5ede6;
+    --poop-border: #e8d5c4;
+    --danger: #ff6b6b;
+    --text: #1a1a2e;
+    --muted: #8892b0;
+    --border: #e0e7ff;
+    --shadow: 0 4px 20px rgba(91,141,238,0.12);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 40px; }
+
+  header { background: linear-gradient(135deg, var(--primary), #7c5cbf); color: white; padding: 20px 20px 28px; text-align: center; border-radius: 0 0 28px 28px; box-shadow: 0 4px 20px rgba(91,141,238,0.3); }
+  header h1 { font-size: 1.6rem; font-weight: 700; }
+  header p { font-size: .85rem; opacity: .8; margin-top: 3px; }
+
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 16px 16px 0; }
+  .stat-card { background: var(--card); border-radius: 18px; padding: 14px 16px; box-shadow: var(--shadow); text-align: center; }
+  .stat-card.big { grid-column: 1 / -1; background: linear-gradient(135deg, #e8f0ff, #f0e8ff); border: 2px solid var(--border); }
+  .stat-val { font-size: 2rem; font-weight: 800; color: var(--primary); line-height: 1; }
+  .stat-card.big .stat-val { font-size: 2.8rem; }
+  .stat-lbl { font-size: .72rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .5px; margin-top: 4px; }
+  .stat-val.poop-val { color: var(--poop); }
+
+  .form-card { background: var(--card); margin: 14px 16px 0; border-radius: 22px; padding: 20px; box-shadow: var(--shadow); }
+  .form-card h2 { font-size: 1rem; font-weight: 700; margin-bottom: 14px; }
+  .field { display: flex; flex-direction: column; flex: 1; }
+  .field label { font-size: .72rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 5px; }
+  input[type="number"], input[type="datetime-local"] { width: 100%; padding: 14px 16px; font-size: 1.15rem; font-weight: 600; border: 2px solid var(--border); border-radius: 14px; background: var(--bg); color: var(--text); outline: none; transition: border-color .2s; -webkit-appearance: none; }
+  input:focus { border-color: var(--primary); }
+  .time-row { display: flex; gap: 8px; align-items: flex-end; }
+  .time-row .field { flex: 1; }
+  .btn-now { padding: 14px; background: var(--border); color: var(--primary-dark); border: none; border-radius: 14px; font-size: .85rem; font-weight: 700; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
+  .btn-now:active { background: #c8d8ff; }
+
+  .quick-btns { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+  .q-btn { flex: 1; min-width: 48px; padding: 10px 4px; border: 2px solid var(--border); border-radius: 12px; background: white; color: var(--primary-dark); font-size: .85rem; font-weight: 700; cursor: pointer; text-align: center; transition: all .15s; }
+  .q-btn:active, .q-btn.selected { background: var(--primary); color: white; border-color: var(--primary); }
+
+  .btn-add { width: 100%; padding: 17px; background: linear-gradient(135deg, var(--primary), #7c5cbf); color: white; border: none; border-radius: 16px; font-size: 1.1rem; font-weight: 700; cursor: pointer; box-shadow: 0 4px 14px rgba(91,141,238,0.35); margin-top: 4px; }
+  .btn-add:active { transform: scale(.98); }
+  .poop-card { background: var(--poop-light); border: 2px solid var(--poop-border); }
+  .poop-card h2 { color: var(--poop); }
+  .poop-card input[type="datetime-local"] { background: #fff; border-color: var(--poop-border); }
+  .poop-card input:focus { border-color: var(--poop); }
+  .poop-card .btn-now { background: var(--poop-border); color: var(--poop); }
+  .btn-add-poop { width: 100%; padding: 17px; background: linear-gradient(135deg, var(--poop), #c49a7a); color: white; border: none; border-radius: 16px; font-size: 1.1rem; font-weight: 700; cursor: pointer; box-shadow: 0 4px 14px rgba(160,113,79,0.3); margin-top: 4px; }
+  .btn-add-poop:active { transform: scale(.98); }
+
+  .chart-tab { padding: 7px 13px; border: 2px solid var(--border); border-radius: 10px; background: white; color: var(--muted); font-size: .78rem; font-weight: 700; cursor: pointer; transition: all .15s; }
+  .chart-tab.active { background: var(--primary); color: white; border-color: var(--primary); }
+  .chart-type-btn { flex: 1; padding: 10px; border: 2px solid var(--border); border-radius: 12px; background: white; font-size: .95rem; font-weight: 700; cursor: pointer; color: var(--muted); transition: all .15s; }
+  .chart-type-btn.active-milk { background: #e8f0ff; color: var(--primary); border-color: var(--primary); }
+  .chart-type-btn.active-poop { background: var(--poop-light); color: var(--poop); border-color: var(--poop); }
+
+  .records-header { display: flex; justify-content: space-between; align-items: center; padding: 18px 16px 8px; }
+  .records-header h2 { font-size: 1rem; font-weight: 700; }
+  .records-header span { font-size: .8rem; color: var(--muted); }
+  .record-item { background: var(--card); margin: 0 16px 10px; border-radius: 18px; padding: 14px 16px; box-shadow: var(--shadow); display: flex; align-items: center; gap: 12px; }
+  .record-item.milk { border-left: 4px solid var(--primary); }
+  .record-item.poop { border-left: 4px solid var(--poop); background: var(--poop-light); box-shadow: 0 4px 20px rgba(160,113,79,0.1); }
+  .record-dot { width: 42px; height: 42px; border-radius: 50%; background: var(--bg); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; flex-shrink: 0; }
+  .record-info { flex: 1; }
+  .record-ml { font-size: 1.25rem; font-weight: 800; }
+  .record-item.poop .record-ml { color: var(--poop); }
+  .record-time { font-size: .78rem; color: var(--muted); margin-top: 2px; }
+  .record-actions { display: flex; gap: 6px; }
+  .btn-icon { width: 38px; height: 38px; border: none; border-radius: 12px; font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .btn-icon:active { transform: scale(.9); }
+  .btn-edit { background: #e8f0ff; color: var(--primary); }
+  .btn-edit-poop { background: var(--poop-border); color: var(--poop); }
+  .btn-del { background: #ffe0e0; color: var(--danger); }
+  .empty { text-align: center; padding: 40px 20px; color: var(--muted); }
+  .empty .emoji { font-size: 3rem; margin-bottom: 10px; }
+
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 100; align-items: flex-end; justify-content: center; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: white; width: 100%; max-width: 480px; border-radius: 28px 28px 0 0; padding: 24px 20px 36px; box-shadow: 0 -8px 40px rgba(0,0,0,0.15); animation: slideUp .25s ease; }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  .modal h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 18px; text-align: center; }
+  .modal-actions { display: flex; gap: 10px; margin-top: 16px; }
+  .btn-cancel { flex: 1; padding: 15px; background: var(--bg); border: none; border-radius: 14px; font-size: 1rem; font-weight: 600; cursor: pointer; color: var(--muted); }
+  .btn-save { flex: 2; padding: 15px; background: linear-gradient(135deg, var(--primary), #7c5cbf); border: none; border-radius: 14px; font-size: 1rem; font-weight: 700; cursor: pointer; color: white; }
+  .btn-save-poop { background: linear-gradient(135deg, var(--poop), #c49a7a); }
+
+  .date-sep { text-align: center; font-size: .75rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin: 4px 16px 8px; display: flex; align-items: center; gap: 8px; }
+  .date-sep::before, .date-sep::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🍼 Krmení miminka</h1>
+  <p id="dateLabel"></p>
+</header>
+
+<div class="stats" id="stats"></div>
+
+<!-- MILK FORM -->
+<div class="form-card">
+  <h2>🍼 Přidat krmení</h2>
+  <div class="quick-btns">
+    <button class="q-btn" onclick="setMl(30)">30</button>
+    <button class="q-btn" onclick="setMl(40)">40</button>
+    <button class="q-btn" onclick="setMl(50)">50</button>
+    <button class="q-btn" onclick="setMl(60)">60</button>
+    <button class="q-btn" onclick="setMl(70)">70</button>
+    <button class="q-btn" onclick="setMl(80)">80</button>
+    <button class="q-btn" onclick="setMl(90)">90</button>
+    <button class="q-btn" onclick="setMl(100)">100</button>
+    <button class="q-btn" onclick="setMl(120)">120</button>
+    <button class="q-btn" onclick="setMl(150)">150</button>
+  </div>
+  <div class="field" style="margin-bottom:12px">
+    <label>Množství (ml)</label>
+    <input type="number" id="mlInput" min="1" max="5000" placeholder="např. 120" inputmode="numeric" />
+  </div>
+  <div class="time-row">
+    <div class="field">
+      <label>Čas krmení</label>
+      <input type="datetime-local" id="timeInput" />
+    </div>
+    <button class="btn-now" onclick="setNow('timeInput')">🕐 Teď</button>
+  </div>
+  <button class="btn-add" onclick="addMilk()">Přidat krmení</button>
+</div>
+
+<!-- POOP FORM -->
+<div class="form-card poop-card" style="margin-top:12px">
+  <h2>💩 Zaznamenat kakání</h2>
+  <div class="time-row">
+    <div class="field">
+      <label>Čas kakání</label>
+      <input type="datetime-local" id="poopTimeInput" />
+    </div>
+    <button class="btn-now" onclick="setNow('poopTimeInput')">🕐 Teď</button>
+  </div>
+  <button class="btn-add-poop" onclick="addPoop()">💩 Zaznamenat kakání</button>
+</div>
+
+<!-- CHART -->
+<div class="form-card" style="margin-top:14px">
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+    <h2 style="margin-bottom:0">📊 Graf</h2>
+    <div style="display:flex;gap:6px">
+      <button class="chart-tab active" onclick="setChartMode('day')">Den</button>
+      <button class="chart-tab" onclick="setChartMode('week')">Týden</button>
+      <button class="chart-tab" onclick="setChartMode('month')">Měsíc</button>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px;margin-bottom:12px">
+    <button class="chart-type-btn active-milk" id="btnMilkChart" onclick="setChartType('milk')">🍼 Mléko</button>
+    <button class="chart-type-btn" id="btnPoopChart" onclick="setChartType('poop')">💩 Kakání</button>
+  </div>
+  <canvas id="milkChart" style="width:100%;max-height:220px"></canvas>
+  <div id="chartEmpty" style="display:none;text-align:center;padding:20px;color:var(--muted);font-size:.9rem">Zatím žádná data pro graf.</div>
+</div>
+
+<!-- RECORDS -->
+<div class="records-header">
+  <h2>📋 Záznamy</h2>
+  <span id="recordCount"></span>
+</div>
+<div id="recordList"></div>
+
+<!-- EDIT MILK MODAL -->
+<div class="modal-overlay" id="modalMilk" onclick="closeModal('modalMilk', event)">
+  <div class="modal">
+    <h3>✏️ Upravit krmení</h3>
+    <div class="field" style="margin-bottom:12px">
+      <label>Množství (ml)</label>
+      <input type="number" id="editMl" min="1" max="5000" inputmode="numeric" />
+    </div>
+    <div class="time-row">
+      <div class="field">
+        <label>Čas krmení</label>
+        <input type="datetime-local" id="editTime" />
+      </div>
+      <button class="btn-now" onclick="setNow('editTime')">🕐 Teď</button>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('modalMilk')">Zrušit</button>
+      <button class="btn-save" onclick="saveEditMilk()">Uložit</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT POOP MODAL -->
+<div class="modal-overlay" id="modalPoop" onclick="closeModal('modalPoop', event)">
+  <div class="modal">
+    <h3>✏️ Upravit kakání</h3>
+    <div class="time-row">
+      <div class="field">
+        <label>Čas kakání</label>
+        <input type="datetime-local" id="editPoopTime" />
+      </div>
+      <button class="btn-now" onclick="setNow('editPoopTime')">🕐 Teď</button>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('modalPoop')">Zrušit</button>
+      <button class="btn-save btn-save-poop" onclick="saveEditPoop()">Uložit</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ── STAV ────────────────────────────────────────────────
+  const MILK_KEY = 'milkRecords_v1';
+  const POOP_KEY = 'poopRecords_v1';
+  let milkRecs   = [];
+  let poopRecs   = [];
+  let editMilkId = null;
+  let editPoopId = null;
+  let chartMode  = 'day';   // 'day' | 'week' | 'month'
+  let chartType  = 'milk';  // 'milk' | 'poop'
+  let chartInst  = null;
+
+  // ── INIT ────────────────────────────────────────────────
+  function init() {
+    load();
+    setNow('timeInput');
+    setNow('poopTimeInput');
+    document.getElementById('dateLabel').textContent =
+      new Date().toLocaleDateString('cs-CZ', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+    render();
+  }
+
+  // ── STORAGE ─────────────────────────────────────────────
+  function load() {
+    try { milkRecs = JSON.parse(localStorage.getItem(MILK_KEY)) || []; } catch { milkRecs = []; }
+    try { poopRecs = JSON.parse(localStorage.getItem(POOP_KEY)) || []; } catch { poopRecs = []; }
+  }
+  function save() {
+    localStorage.setItem(MILK_KEY, JSON.stringify(milkRecs));
+    localStorage.setItem(POOP_KEY, JSON.stringify(poopRecs));
+  }
+
+  // ── HELPERS ─────────────────────────────────────────────
+  function toLocal(ts) {
+    const d = new Date(ts), p = n => String(n).padStart(2,'0');
+    return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+  }
+  function fmtTime(ts) { return new Date(ts).toLocaleTimeString('cs-CZ', {hour:'2-digit', minute:'2-digit'}); }
+  function fmtDate(ts) {
+    const d = new Date(ts), t = new Date(), y = new Date(t); y.setDate(t.getDate()-1);
+    if (sameDay(d,t)) return 'Dnes';
+    if (sameDay(d,y)) return 'Včera';
+    return d.toLocaleDateString('cs-CZ', {day:'numeric', month:'long'});
+  }
+  function sameDay(a,b) { return a.getFullYear()===b.getFullYear() && a.getMonth()===b.getMonth() && a.getDate()===b.getDate(); }
+  function isToday(ts) { return sameDay(new Date(ts), new Date()); }
+  function uid() { return Date.now() + Math.random().toString(36).slice(2); }
+
+  // ── ČAS ─────────────────────────────────────────────────
+  function setNow(id) {
+    const inp = document.getElementById(id);
+    if (!inp) return;
+    const now = toLocal(Date.now());
+    inp.value = now; inp.max = now;
+  }
+  setInterval(() => {
+    ['timeInput','poopTimeInput','editTime','editPoopTime'].forEach(setNow);
+  }, 60000);
+
+  // ── QUICK ML ────────────────────────────────────────────
+  function setMl(v) {
+    document.getElementById('mlInput').value = v;
+    document.querySelectorAll('.q-btn').forEach(b => b.classList.remove('selected'));
+    event.target.classList.add('selected');
+  }
+
+  // ── PŘIDAT KRMENÍ ───────────────────────────────────────
+  function addMilk() {
+    const ml = parseInt(document.getElementById('mlInput').value);
+    const tv = document.getElementById('timeInput').value;
+    if (!ml || ml < 1) { shake('mlInput'); return; }
+    if (!tv)           { shake('timeInput'); return; }
+    if (new Date(tv).getTime() > Date.now()) { shake('timeInput'); return; }
+    milkRecs.push({id: uid(), ml, ts: new Date(tv).getTime()});
+    milkRecs.sort((a,b) => b.ts - a.ts);
+    save();
+    document.getElementById('mlInput').value = '';
+    document.querySelectorAll('.q-btn').forEach(b => b.classList.remove('selected'));
+    setNow('timeInput');
+    render();
+    setTimeout(() => document.getElementById('recordList').scrollIntoView({behavior:'smooth', block:'start'}), 100);
+  }
+
+  // ── PŘIDAT KAKÁNÍ ───────────────────────────────────────
+  function addPoop() {
+    const tv = document.getElementById('poopTimeInput').value;
+    if (!tv) { shake('poopTimeInput'); return; }
+    if (new Date(tv).getTime() > Date.now()) { shake('poopTimeInput'); return; }
+    poopRecs.push({id: uid(), ts: new Date(tv).getTime()});
+    poopRecs.sort((a,b) => b.ts - a.ts);
+    save();
+    setNow('poopTimeInput');
+    render();
+    setTimeout(() => document.getElementById('recordList').scrollIntoView({behavior:'smooth', block:'start'}), 100);
+  }
+
+  function shake(id) {
+    const el = document.getElementById(id);
+    el.style.borderColor = 'var(--danger)';
+    setTimeout(() => el.style.borderColor = '', 1000);
+    el.focus();
+  }
+
+  // ── SMAZAT ──────────────────────────────────────────────
+  function deleteMilk(id) {
+    if (!confirm('Smazat krmení?')) return;
+    milkRecs = milkRecs.filter(r => r.id !== id); save(); render();
+  }
+  function deletePoop(id) {
+    if (!confirm('Smazat záznam kakání?')) return;
+    poopRecs = poopRecs.filter(r => r.id !== id); save(); render();
+  }
+
+  // ── EDITACE KRMENÍ ──────────────────────────────────────
+  function openEditMilk(id) {
+    const r = milkRecs.find(r => r.id === id); if (!r) return;
+    editMilkId = id;
+    document.getElementById('editMl').value = r.ml;
+    const ei = document.getElementById('editTime');
+    ei.value = toLocal(r.ts); ei.max = toLocal(Date.now());
+    document.getElementById('modalMilk').classList.add('open');
+  }
+  function saveEditMilk() {
+    const ml = parseInt(document.getElementById('editMl').value);
+    const tv = document.getElementById('editTime').value;
+    if (!ml || ml < 1 || !tv || new Date(tv).getTime() > Date.now()) return;
+    const r = milkRecs.find(r => r.id === editMilkId); if (!r) return;
+    r.ml = ml; r.ts = new Date(tv).getTime();
+    milkRecs.sort((a,b) => b.ts - a.ts);
+    save(); closeModal('modalMilk'); render();
+  }
+
+  // ── EDITACE KAKÁNÍ ──────────────────────────────────────
+  function openEditPoop(id) {
+    const r = poopRecs.find(r => r.id === id); if (!r) return;
+    editPoopId = id;
+    const ei = document.getElementById('editPoopTime');
+    ei.value = toLocal(r.ts); ei.max = toLocal(Date.now());
+    document.getElementById('modalPoop').classList.add('open');
+  }
+  function saveEditPoop() {
+    const tv = document.getElementById('editPoopTime').value;
+    if (!tv || new Date(tv).getTime() > Date.now()) return;
+    const r = poopRecs.find(r => r.id === editPoopId); if (!r) return;
+    r.ts = new Date(tv).getTime();
+    poopRecs.sort((a,b) => b.ts - a.ts);
+    save(); closeModal('modalPoop'); render();
+  }
+
+  function closeModal(id, e) {
+    if (!e || e.target === document.getElementById(id)) {
+      document.getElementById(id).classList.remove('open');
+      editMilkId = editPoopId = null;
+    }
+  }
+
+  // ── STATISTIKY ──────────────────────────────────────────
+  function renderStats() {
+    const mToday = milkRecs.filter(r => isToday(r.ts));
+    const pToday = poopRecs.filter(r => isToday(r.ts));
+    const total  = mToday.reduce((s,r) => s + r.ml, 0);
+    const last   = mToday.length ? fmtTime(Math.max(...mToday.map(r=>r.ts))) : '–';
+    document.getElementById('stats').innerHTML = `
+      <div class="stat-card big">
+        <div class="stat-val">${total} ml</div>
+        <div class="stat-lbl">Celkem dnes</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val">${mToday.length}</div>
+        <div class="stat-lbl">Krmení dnes</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val poop-val">${pToday.length}</div>
+        <div class="stat-lbl">Kakání dnes</div>
+      </div>
+      <div class="stat-card" style="grid-column:1/-1">
+        <div class="stat-val" style="font-size:1.5rem">${last}</div>
+        <div class="stat-lbl">Poslední krmení</div>
+      </div>`;
+  }
+
+  // ── GRAF ────────────────────────────────────────────────
+  function setChartMode(mode) {
+    chartMode = mode;
+    document.querySelectorAll('.chart-tab').forEach(b => b.classList.remove('active'));
+    document.querySelector(`.chart-tab[onclick="setChartMode('${mode}')"]`).classList.add('active');
+    renderChart();
+  }
+
+  function setChartType(type) {
+    chartType = type;
+    document.getElementById('btnMilkChart').className = 'chart-type-btn' + (type==='milk' ? ' active-milk' : '');
+    document.getElementById('btnPoopChart').className = 'chart-type-btn' + (type==='poop' ? ' active-poop' : '');
+    renderChart();
+  }
+
+  function renderChart() {
+    const canvas = document.getElementById('milkChart');
+    const empty  = document.getElementById('chartEmpty');
+    if (chartInst) { chartInst.destroy(); chartInst = null; }
+
+    const today   = new Date();
+    const isMilk  = chartType === 'milk';
+    const color   = isMilk ? '#5b8dee' : '#a0714f';
+    const colorDim = isMilk ? '#b8caff' : '#d4b49a';
+    let labels = [], vals = [];
+
+    if (chartMode === 'day') {
+      // Každý záznam = samostatný sloupec s přesným časem HH:mm
+      const todayRecs = isMilk
+        ? milkRecs.filter(r => isToday(r.ts)).slice().sort((a,b) => a.ts - b.ts)
+        : poopRecs.filter(r => isToday(r.ts)).slice().sort((a,b) => a.ts - b.ts);
+      todayRecs.forEach(r => {
+        labels.push(fmtTime(r.ts));
+        vals.push(isMilk ? r.ml : 1);
+      });
+    } else {
+      const days = chartMode === 'week' ? 7 : 30;
+      for (let i = days-1; i >= 0; i--) {
+        const d = new Date(today); d.setDate(today.getDate()-i);
+        const v = isMilk
+          ? milkRecs.filter(r => sameDay(new Date(r.ts),d)).reduce((s,r)=>s+r.ml,0)
+          : poopRecs.filter(r => sameDay(new Date(r.ts),d)).length;
+        labels.push(i===0 ? 'Dnes' : i===1 ? 'Včera' : `${d.getDate()}.${d.getMonth()+1}.`);
+        vals.push(v);
+      }
+    }
+
+    const hasData = vals.some(v => v > 0);
+    if (!hasData) { canvas.style.display='none'; empty.style.display='block'; return; }
+    canvas.style.display='block'; empty.style.display='none';
+
+    if (typeof Chart === 'undefined') return;
+
+    chartInst = new Chart(canvas, {
+      type: 'bar',
+      data: {
+        labels,
+        datasets: [{
+          data: vals,
+          backgroundColor: labels.map((_, i) => {
+            if (chartMode === 'day') return color;
+            return labels[i] === 'Dnes' ? color : colorDim;
+          }),
+          borderRadius: 8,
+          borderSkipped: false,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        plugins: {
+          legend: { display: false },
+          tooltip: { callbacks: { label: ctx => isMilk ? ` ${ctx.parsed.y} ml` : ` ${ctx.parsed.y}×` } }
+        },
+        scales: {
+          x: {
+            grid: { display: false },
+            ticks: { font: { size: 10, weight: '600' }, color: '#8892b0', maxRotation: chartMode==='month' ? 45 : 0 }
+          },
+          y: {
+            beginAtZero: true,
+            grid: { color: '#e0e7ff' },
+            ticks: {
+              color,
+              font: { size: 10 },
+              stepSize: isMilk ? undefined : 1,
+              callback: v => isMilk ? v+' ml' : (Number.isInteger(v) ? v+'×' : '')
+            }
+          }
+        }
+      }
+    });
+  }
+
+  // ── SEZNAM ZÁZNAMŮ ──────────────────────────────────────
+  function renderList() {
+    const list = document.getElementById('recordList');
+    const all  = [
+      ...milkRecs.map(r => ({...r, kind:'milk'})),
+      ...poopRecs.map(r => ({...r, kind:'poop'}))
+    ].sort((a,b) => b.ts - a.ts);
+
+    document.getElementById('recordCount').textContent = all.length ? `${all.length} celkem` : '';
+
+    if (!all.length) {
+      list.innerHTML = `<div class="empty"><div class="emoji">🍼</div><p>Zatím žádné záznamy.</p></div>`;
+      return;
+    }
+
+    const groups = {};
+    all.forEach(r => {
+      const key = new Date(r.ts).toDateString();
+      if (!groups[key]) groups[key] = { ts: r.ts, items: [] };
+      groups[key].items.push(r);
+    });
+
+    let html = '';
+    Object.values(groups).sort((a,b) => b.ts - a.ts).forEach(g => {
+      html += `<div class="date-sep">${fmtDate(g.ts)}</div>`;
+      g.items.forEach(r => {
+        if (r.kind === 'milk') {
+          html += `<div class="record-item milk" id="rec-${r.id}">
+            <div class="record-dot">🍼</div>
+            <div class="record-info">
+              <div class="record-ml">${r.ml} ml</div>
+              <div class="record-time">${fmtTime(r.ts)}</div>
+            </div>
+            <div class="record-actions">
+              <button class="btn-icon btn-edit" onclick="openEditMilk('${r.id}')">✏️</button>
+              <button class="btn-icon btn-del"  onclick="deleteMilk('${r.id}')">🗑️</button>
+            </div>
+          </div>`;
+        } else {
+          html += `<div class="record-item poop" id="rec-${r.id}">
+            <div class="record-dot">💩</div>
+            <div class="record-info">
+              <div class="record-ml">Kakání</div>
+              <div class="record-time">${fmtTime(r.ts)}</div>
+            </div>
+            <div class="record-actions">
+              <button class="btn-icon btn-edit-poop" onclick="openEditPoop('${r.id}')">✏️</button>
+              <button class="btn-icon btn-del"       onclick="deletePoop('${r.id}')">🗑️</button>
+            </div>
+          </div>`;
+        }
+      });
+    });
+    list.innerHTML = html;
+  }
+
+  // ── RENDER ──────────────────────────────────────────────
+  function render() { renderStats(); renderChart(); renderList(); }
+
+  // ── SPUŠTĚNÍ ────────────────────────────────────────────
+  const s = document.createElement('script');
+  s.src = 'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js';
+  s.onload = s.onerror = init;
+  document.head.appendChild(s);
+
+  // Registrace service workeru pro offline režim
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+</script>
+</body>
+</html>
