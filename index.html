@@ -19,6 +19,9 @@
     --poop: #a0714f;
     --poop-light: #f5ede6;
     --poop-border: #e8d5c4;
+    --food: #2f9e6e;
+    --food-light: #e6f5ee;
+    --food-border: #c4e8d5;
     --danger: #ff6b6b;
     --text: #1a1a2e;
     --muted: #8892b0;
@@ -39,12 +42,13 @@
   .stat-card.big .stat-val { font-size: 2.8rem; }
   .stat-lbl { font-size: .72rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .5px; margin-top: 4px; }
   .stat-val.poop-val { color: var(--poop); }
+  .stat-val.food-val { color: var(--food); }
 
   .form-card { background: var(--card); margin: 14px 16px 0; border-radius: 22px; padding: 20px; box-shadow: var(--shadow); }
   .form-card h2 { font-size: 1rem; font-weight: 700; margin-bottom: 14px; }
   .field { display: flex; flex-direction: column; flex: 1; }
   .field label { font-size: .72rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 5px; }
-  input[type="number"], input[type="datetime-local"] { width: 100%; padding: 14px 16px; font-size: 1.15rem; font-weight: 600; border: 2px solid var(--border); border-radius: 14px; background: var(--bg); color: var(--text); outline: none; transition: border-color .2s; -webkit-appearance: none; }
+  input[type="number"], input[type="datetime-local"], input[type="text"] { width: 100%; padding: 14px 16px; font-size: 1.15rem; font-weight: 600; border: 2px solid var(--border); border-radius: 14px; background: var(--bg); color: var(--text); outline: none; transition: border-color .2s; -webkit-appearance: none; }
   input:focus { border-color: var(--primary); }
   .time-row { display: flex; gap: 8px; align-items: flex-end; }
   .time-row .field { flex: 1; }
@@ -57,6 +61,7 @@
 
   .btn-add { width: 100%; padding: 17px; background: linear-gradient(135deg, var(--primary), #7c5cbf); color: white; border: none; border-radius: 16px; font-size: 1.1rem; font-weight: 700; cursor: pointer; box-shadow: 0 4px 14px rgba(91,141,238,0.35); margin-top: 4px; }
   .btn-add:active { transform: scale(.98); }
+
   .poop-card { background: var(--poop-light); border: 2px solid var(--poop-border); }
   .poop-card h2 { color: var(--poop); }
   .poop-card input[type="datetime-local"] { background: #fff; border-color: var(--poop-border); }
@@ -65,11 +70,22 @@
   .btn-add-poop { width: 100%; padding: 17px; background: linear-gradient(135deg, var(--poop), #c49a7a); color: white; border: none; border-radius: 16px; font-size: 1.1rem; font-weight: 700; cursor: pointer; box-shadow: 0 4px 14px rgba(160,113,79,0.3); margin-top: 4px; }
   .btn-add-poop:active { transform: scale(.98); }
 
+  .food-card { background: var(--food-light); border: 2px solid var(--food-border); }
+  .food-card h2 { color: var(--food); }
+  .food-card input { background: #fff; border-color: var(--food-border); }
+  .food-card input:focus { border-color: var(--food); }
+  .food-card .btn-now { background: var(--food-border); color: var(--food); }
+  .food-card textarea { width: 100%; padding: 14px 16px; font-size: 1rem; font-weight: 500; border: 2px solid var(--food-border); border-radius: 14px; background: #fff; color: var(--text); outline: none; resize: vertical; min-height: 52px; font-family: inherit; }
+  .food-card textarea:focus { border-color: var(--food); }
+  .btn-add-food { width: 100%; padding: 17px; background: linear-gradient(135deg, var(--food), #5cc492); color: white; border: none; border-radius: 16px; font-size: 1.1rem; font-weight: 700; cursor: pointer; box-shadow: 0 4px 14px rgba(47,158,110,0.3); margin-top: 4px; }
+  .btn-add-food:active { transform: scale(.98); }
+
   .chart-tab { padding: 7px 13px; border: 2px solid var(--border); border-radius: 10px; background: white; color: var(--muted); font-size: .78rem; font-weight: 700; cursor: pointer; transition: all .15s; }
   .chart-tab.active { background: var(--primary); color: white; border-color: var(--primary); }
-  .chart-type-btn { flex: 1; padding: 10px; border: 2px solid var(--border); border-radius: 12px; background: white; font-size: .95rem; font-weight: 700; cursor: pointer; color: var(--muted); transition: all .15s; }
+  .chart-type-btn { flex: 1; padding: 10px; border: 2px solid var(--border); border-radius: 12px; background: white; font-size: .9rem; font-weight: 700; cursor: pointer; color: var(--muted); transition: all .15s; }
   .chart-type-btn.active-milk { background: #e8f0ff; color: var(--primary); border-color: var(--primary); }
   .chart-type-btn.active-poop { background: var(--poop-light); color: var(--poop); border-color: var(--poop); }
+  .chart-type-btn.active-food { background: var(--food-light); color: var(--food); border-color: var(--food); }
 
   .records-header { display: flex; justify-content: space-between; align-items: center; padding: 18px 16px 8px; }
   .records-header h2 { font-size: 1rem; font-weight: 700; }
@@ -77,16 +93,20 @@
   .record-item { background: var(--card); margin: 0 16px 10px; border-radius: 18px; padding: 14px 16px; box-shadow: var(--shadow); display: flex; align-items: center; gap: 12px; }
   .record-item.milk { border-left: 4px solid var(--primary); }
   .record-item.poop { border-left: 4px solid var(--poop); background: var(--poop-light); box-shadow: 0 4px 20px rgba(160,113,79,0.1); }
+  .record-item.food { border-left: 4px solid var(--food); background: var(--food-light); box-shadow: 0 4px 20px rgba(47,158,110,0.1); }
   .record-dot { width: 42px; height: 42px; border-radius: 50%; background: var(--bg); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; flex-shrink: 0; }
-  .record-info { flex: 1; }
+  .record-info { flex: 1; min-width: 0; }
   .record-ml { font-size: 1.25rem; font-weight: 800; }
   .record-item.poop .record-ml { color: var(--poop); }
+  .record-item.food .record-ml { color: var(--food); }
   .record-time { font-size: .78rem; color: var(--muted); margin-top: 2px; }
+  .record-note { font-size: .8rem; color: var(--muted); margin-top: 3px; font-style: italic; }
   .record-actions { display: flex; gap: 6px; }
   .btn-icon { width: 38px; height: 38px; border: none; border-radius: 12px; font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
   .btn-icon:active { transform: scale(.9); }
   .btn-edit { background: #e8f0ff; color: var(--primary); }
   .btn-edit-poop { background: var(--poop-border); color: var(--poop); }
+  .btn-edit-food { background: var(--food-border); color: var(--food); }
   .btn-del { background: #ffe0e0; color: var(--danger); }
   .empty { text-align: center; padding: 40px 20px; color: var(--muted); }
   .empty .emoji { font-size: 3rem; margin-bottom: 10px; }
@@ -96,10 +116,12 @@
   .modal { background: white; width: 100%; max-width: 480px; border-radius: 28px 28px 0 0; padding: 24px 20px 36px; box-shadow: 0 -8px 40px rgba(0,0,0,0.15); animation: slideUp .25s ease; }
   @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
   .modal h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 18px; text-align: center; }
+  .modal textarea { width: 100%; padding: 14px 16px; font-size: 1rem; border: 2px solid var(--border); border-radius: 14px; background: var(--bg); outline: none; resize: vertical; min-height: 52px; font-family: inherit; }
   .modal-actions { display: flex; gap: 10px; margin-top: 16px; }
   .btn-cancel { flex: 1; padding: 15px; background: var(--bg); border: none; border-radius: 14px; font-size: 1rem; font-weight: 600; cursor: pointer; color: var(--muted); }
   .btn-save { flex: 2; padding: 15px; background: linear-gradient(135deg, var(--primary), #7c5cbf); border: none; border-radius: 14px; font-size: 1rem; font-weight: 700; cursor: pointer; color: white; }
   .btn-save-poop { background: linear-gradient(135deg, var(--poop), #c49a7a); }
+  .btn-save-food { background: linear-gradient(135deg, var(--food), #5cc492); }
 
   .date-sep { text-align: center; font-size: .75rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin: 4px 16px 8px; display: flex; align-items: center; gap: 8px; }
   .date-sep::before, .date-sep::after { content: ''; flex: 1; height: 1px; background: var(--border); }
@@ -156,6 +178,27 @@
   <button class="btn-add-poop" onclick="addPoop()">💩 Zaznamenat kakání</button>
 </div>
 
+<!-- FOOD FORM -->
+<div class="form-card food-card" style="margin-top:12px">
+  <h2>🥣 Přidat příkrm</h2>
+  <div class="field" style="margin-bottom:12px">
+    <label>Název příkrmu</label>
+    <input type="text" id="foodNameInput" placeholder="např. mrkvové pyré" />
+  </div>
+  <div class="field" style="margin-bottom:12px">
+    <label>Poznámka (volitelné)</label>
+    <textarea id="foodNoteInput" placeholder="např. snědl polovinu, chutnalo mu"></textarea>
+  </div>
+  <div class="time-row">
+    <div class="field">
+      <label>Čas příkrmu</label>
+      <input type="datetime-local" id="foodTimeInput" />
+    </div>
+    <button class="btn-now" onclick="setNow('foodTimeInput')">🕐 Teď</button>
+  </div>
+  <button class="btn-add-food" onclick="addFood()">🥣 Přidat příkrm</button>
+</div>
+
 <!-- CHART -->
 <div class="form-card" style="margin-top:14px">
   <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px">
@@ -169,6 +212,7 @@
   <div style="display:flex;gap:8px;margin-bottom:12px">
     <button class="chart-type-btn active-milk" id="btnMilkChart" onclick="setChartType('milk')">🍼 Mléko</button>
     <button class="chart-type-btn" id="btnPoopChart" onclick="setChartType('poop')">💩 Kakání</button>
+    <button class="chart-type-btn" id="btnFoodChart" onclick="setChartType('food')">🥣 Příkrm</button>
   </div>
   <canvas id="milkChart" style="width:100%;max-height:220px"></canvas>
   <div id="chartEmpty" style="display:none;text-align:center;padding:20px;color:var(--muted);font-size:.9rem">Zatím žádná data pro graf.</div>
@@ -221,16 +265,45 @@
   </div>
 </div>
 
+<!-- EDIT FOOD MODAL -->
+<div class="modal-overlay" id="modalFood" onclick="closeModal('modalFood', event)">
+  <div class="modal">
+    <h3>✏️ Upravit příkrm</h3>
+    <div class="field" style="margin-bottom:12px">
+      <label>Název příkrmu</label>
+      <input type="text" id="editFoodName" />
+    </div>
+    <div class="field" style="margin-bottom:12px">
+      <label>Poznámka (volitelné)</label>
+      <textarea id="editFoodNote"></textarea>
+    </div>
+    <div class="time-row">
+      <div class="field">
+        <label>Čas příkrmu</label>
+        <input type="datetime-local" id="editFoodTime" />
+      </div>
+      <button class="btn-now" onclick="setNow('editFoodTime')">🕐 Teď</button>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('modalFood')">Zrušit</button>
+      <button class="btn-save btn-save-food" onclick="saveEditFood()">Uložit</button>
+    </div>
+  </div>
+</div>
+
 <script>
   // ── STAV ────────────────────────────────────────────────
   const MILK_KEY = 'milkRecords_v1';
   const POOP_KEY = 'poopRecords_v1';
-  let milkRecs   = [];
-  let poopRecs   = [];
+  const FOOD_KEY = 'foodRecords_v1';
+  let milkRecs   = [];   // {id, ml, ts}
+  let poopRecs   = [];   // {id, ts}
+  let foodRecs   = [];   // {id, name, note, ts}
   let editMilkId = null;
   let editPoopId = null;
+  let editFoodId = null;
   let chartMode  = 'day';   // 'day' | 'week' | 'month'
-  let chartType  = 'milk';  // 'milk' | 'poop'
+  let chartType  = 'milk';  // 'milk' | 'poop' | 'food'
   let chartInst  = null;
 
   // ── INIT ────────────────────────────────────────────────
@@ -238,6 +311,7 @@
     load();
     setNow('timeInput');
     setNow('poopTimeInput');
+    setNow('foodTimeInput');
     document.getElementById('dateLabel').textContent =
       new Date().toLocaleDateString('cs-CZ', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
     render();
@@ -247,10 +321,12 @@
   function load() {
     try { milkRecs = JSON.parse(localStorage.getItem(MILK_KEY)) || []; } catch { milkRecs = []; }
     try { poopRecs = JSON.parse(localStorage.getItem(POOP_KEY)) || []; } catch { poopRecs = []; }
+    try { foodRecs = JSON.parse(localStorage.getItem(FOOD_KEY)) || []; } catch { foodRecs = []; }
   }
   function save() {
     localStorage.setItem(MILK_KEY, JSON.stringify(milkRecs));
     localStorage.setItem(POOP_KEY, JSON.stringify(poopRecs));
+    localStorage.setItem(FOOD_KEY, JSON.stringify(foodRecs));
   }
 
   // ── HELPERS ─────────────────────────────────────────────
@@ -268,6 +344,11 @@
   function sameDay(a,b) { return a.getFullYear()===b.getFullYear() && a.getMonth()===b.getMonth() && a.getDate()===b.getDate(); }
   function isToday(ts) { return sameDay(new Date(ts), new Date()); }
   function uid() { return Date.now() + Math.random().toString(36).slice(2); }
+  function escapeHtml(str) {
+    const d = document.createElement('div');
+    d.textContent = str;
+    return d.innerHTML;
+  }
 
   // ── ČAS ─────────────────────────────────────────────────
   function setNow(id) {
@@ -276,8 +357,12 @@
     const now = toLocal(Date.now());
     inp.value = now; inp.max = now;
   }
+  // Aktualizuj jen max (ne hodnotu) každou minutu, aby budoucnost zůstala blokovaná
   setInterval(() => {
-    ['timeInput','poopTimeInput','editTime','editPoopTime'].forEach(setNow);
+    ['timeInput','poopTimeInput','foodTimeInput','editTime','editPoopTime','editFoodTime'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.max = toLocal(Date.now());
+    });
   }, 60000);
 
   // ── QUICK ML ────────────────────────────────────────────
@@ -301,7 +386,7 @@
     document.querySelectorAll('.q-btn').forEach(b => b.classList.remove('selected'));
     setNow('timeInput');
     render();
-    setTimeout(() => document.getElementById('recordList').scrollIntoView({behavior:'smooth', block:'start'}), 100);
+    scrollToList();
   }
 
   // ── PŘIDAT KAKÁNÍ ───────────────────────────────────────
@@ -314,9 +399,30 @@
     save();
     setNow('poopTimeInput');
     render();
-    setTimeout(() => document.getElementById('recordList').scrollIntoView({behavior:'smooth', block:'start'}), 100);
+    scrollToList();
   }
 
+  // ── PŘIDAT PŘÍKRM ───────────────────────────────────────
+  function addFood() {
+    const name = document.getElementById('foodNameInput').value.trim();
+    const note = document.getElementById('foodNoteInput').value.trim();
+    const tv   = document.getElementById('foodTimeInput').value;
+    if (!name) { shake('foodNameInput'); return; }
+    if (!tv)   { shake('foodTimeInput'); return; }
+    if (new Date(tv).getTime() > Date.now()) { shake('foodTimeInput'); return; }
+    foodRecs.push({id: uid(), name, note, ts: new Date(tv).getTime()});
+    foodRecs.sort((a,b) => b.ts - a.ts);
+    save();
+    document.getElementById('foodNameInput').value = '';
+    document.getElementById('foodNoteInput').value = '';
+    setNow('foodTimeInput');
+    render();
+    scrollToList();
+  }
+
+  function scrollToList() {
+    setTimeout(() => document.getElementById('recordList').scrollIntoView({behavior:'smooth', block:'start'}), 100);
+  }
   function shake(id) {
     const el = document.getElementById(id);
     el.style.borderColor = 'var(--danger)';
@@ -332,6 +438,10 @@
   function deletePoop(id) {
     if (!confirm('Smazat záznam kakání?')) return;
     poopRecs = poopRecs.filter(r => r.id !== id); save(); render();
+  }
+  function deleteFood(id) {
+    if (!confirm('Smazat příkrm?')) return;
+    foodRecs = foodRecs.filter(r => r.id !== id); save(); render();
   }
 
   // ── EDITACE KRMENÍ ──────────────────────────────────────
@@ -370,10 +480,31 @@
     save(); closeModal('modalPoop'); render();
   }
 
+  // ── EDITACE PŘÍKRMU ─────────────────────────────────────
+  function openEditFood(id) {
+    const r = foodRecs.find(r => r.id === id); if (!r) return;
+    editFoodId = id;
+    document.getElementById('editFoodName').value = r.name;
+    document.getElementById('editFoodNote').value = r.note || '';
+    const ei = document.getElementById('editFoodTime');
+    ei.value = toLocal(r.ts); ei.max = toLocal(Date.now());
+    document.getElementById('modalFood').classList.add('open');
+  }
+  function saveEditFood() {
+    const name = document.getElementById('editFoodName').value.trim();
+    const note = document.getElementById('editFoodNote').value.trim();
+    const tv   = document.getElementById('editFoodTime').value;
+    if (!name || !tv || new Date(tv).getTime() > Date.now()) return;
+    const r = foodRecs.find(r => r.id === editFoodId); if (!r) return;
+    r.name = name; r.note = note; r.ts = new Date(tv).getTime();
+    foodRecs.sort((a,b) => b.ts - a.ts);
+    save(); closeModal('modalFood'); render();
+  }
+
   function closeModal(id, e) {
     if (!e || e.target === document.getElementById(id)) {
       document.getElementById(id).classList.remove('open');
-      editMilkId = editPoopId = null;
+      editMilkId = editPoopId = editFoodId = null;
     }
   }
 
@@ -381,6 +512,7 @@
   function renderStats() {
     const mToday = milkRecs.filter(r => isToday(r.ts));
     const pToday = poopRecs.filter(r => isToday(r.ts));
+    const fToday = foodRecs.filter(r => isToday(r.ts));
     const total  = mToday.reduce((s,r) => s + r.ml, 0);
     const last   = mToday.length ? fmtTime(Math.max(...mToday.map(r=>r.ts))) : '–';
     document.getElementById('stats').innerHTML = `
@@ -396,7 +528,11 @@
         <div class="stat-val poop-val">${pToday.length}</div>
         <div class="stat-lbl">Kakání dnes</div>
       </div>
-      <div class="stat-card" style="grid-column:1/-1">
+      <div class="stat-card">
+        <div class="stat-val food-val">${fToday.length}</div>
+        <div class="stat-lbl">Příkrmů dnes</div>
+      </div>
+      <div class="stat-card">
         <div class="stat-val" style="font-size:1.5rem">${last}</div>
         <div class="stat-lbl">Poslední krmení</div>
       </div>`;
@@ -414,6 +550,7 @@
     chartType = type;
     document.getElementById('btnMilkChart').className = 'chart-type-btn' + (type==='milk' ? ' active-milk' : '');
     document.getElementById('btnPoopChart').className = 'chart-type-btn' + (type==='poop' ? ' active-poop' : '');
+    document.getElementById('btnFoodChart').className = 'chart-type-btn' + (type==='food' ? ' active-food' : '');
     renderChart();
   }
 
@@ -422,17 +559,17 @@
     const empty  = document.getElementById('chartEmpty');
     if (chartInst) { chartInst.destroy(); chartInst = null; }
 
-    const today   = new Date();
-    const isMilk  = chartType === 'milk';
-    const color   = isMilk ? '#5b8dee' : '#a0714f';
-    const colorDim = isMilk ? '#b8caff' : '#d4b49a';
+    const today    = new Date();
+    const isMilk   = chartType === 'milk';
+    const recs     = chartType === 'milk' ? milkRecs : chartType === 'poop' ? poopRecs : foodRecs;
+    const colorMap = { milk: ['#5b8dee','#b8caff'], poop: ['#a0714f','#d4b49a'], food: ['#2f9e6e','#9ad9bd'] };
+    const color    = colorMap[chartType][0];
+    const colorDim = colorMap[chartType][1];
     let labels = [], vals = [];
 
     if (chartMode === 'day') {
       // Každý záznam = samostatný sloupec s přesným časem HH:mm
-      const todayRecs = isMilk
-        ? milkRecs.filter(r => isToday(r.ts)).slice().sort((a,b) => a.ts - b.ts)
-        : poopRecs.filter(r => isToday(r.ts)).slice().sort((a,b) => a.ts - b.ts);
+      const todayRecs = recs.filter(r => isToday(r.ts)).slice().sort((a,b) => a.ts - b.ts);
       todayRecs.forEach(r => {
         labels.push(fmtTime(r.ts));
         vals.push(isMilk ? r.ml : 1);
@@ -442,8 +579,8 @@
       for (let i = days-1; i >= 0; i--) {
         const d = new Date(today); d.setDate(today.getDate()-i);
         const v = isMilk
-          ? milkRecs.filter(r => sameDay(new Date(r.ts),d)).reduce((s,r)=>s+r.ml,0)
-          : poopRecs.filter(r => sameDay(new Date(r.ts),d)).length;
+          ? recs.filter(r => sameDay(new Date(r.ts),d)).reduce((s,r)=>s+r.ml,0)
+          : recs.filter(r => sameDay(new Date(r.ts),d)).length;
         labels.push(i===0 ? 'Dnes' : i===1 ? 'Včera' : `${d.getDate()}.${d.getMonth()+1}.`);
         vals.push(v);
       }
@@ -455,19 +592,16 @@
 
     if (typeof Chart === 'undefined') return;
 
+    const barColors = labels.map((l, i) => {
+      if (chartMode === 'day') return color;
+      return l === 'Dnes' ? color : colorDim;
+    });
+
     chartInst = new Chart(canvas, {
       type: 'bar',
       data: {
         labels,
-        datasets: [{
-          data: vals,
-          backgroundColor: labels.map((_, i) => {
-            if (chartMode === 'day') return color;
-            return labels[i] === 'Dnes' ? color : colorDim;
-          }),
-          borderRadius: 8,
-          borderSkipped: false,
-        }]
+        datasets: [{ data: vals, backgroundColor: barColors, borderRadius: 8, borderSkipped: false }]
       },
       options: {
         responsive: true,
@@ -501,7 +635,8 @@
     const list = document.getElementById('recordList');
     const all  = [
       ...milkRecs.map(r => ({...r, kind:'milk'})),
-      ...poopRecs.map(r => ({...r, kind:'poop'}))
+      ...poopRecs.map(r => ({...r, kind:'poop'})),
+      ...foodRecs.map(r => ({...r, kind:'food'}))
     ].sort((a,b) => b.ts - a.ts);
 
     document.getElementById('recordCount').textContent = all.length ? `${all.length} celkem` : '';
@@ -534,7 +669,7 @@
               <button class="btn-icon btn-del"  onclick="deleteMilk('${r.id}')">🗑️</button>
             </div>
           </div>`;
-        } else {
+        } else if (r.kind === 'poop') {
           html += `<div class="record-item poop" id="rec-${r.id}">
             <div class="record-dot">💩</div>
             <div class="record-info">
@@ -544,6 +679,20 @@
             <div class="record-actions">
               <button class="btn-icon btn-edit-poop" onclick="openEditPoop('${r.id}')">✏️</button>
               <button class="btn-icon btn-del"       onclick="deletePoop('${r.id}')">🗑️</button>
+            </div>
+          </div>`;
+        } else {
+          const noteHtml = r.note ? `<div class="record-note">${escapeHtml(r.note)}</div>` : '';
+          html += `<div class="record-item food" id="rec-${r.id}">
+            <div class="record-dot">🥣</div>
+            <div class="record-info">
+              <div class="record-ml">${escapeHtml(r.name)}</div>
+              <div class="record-time">${fmtTime(r.ts)}</div>
+              ${noteHtml}
+            </div>
+            <div class="record-actions">
+              <button class="btn-icon btn-edit-food" onclick="openEditFood('${r.id}')">✏️</button>
+              <button class="btn-icon btn-del"       onclick="deleteFood('${r.id}')">🗑️</button>
             </div>
           </div>`;
         }
@@ -561,7 +710,7 @@
   s.onload = s.onerror = init;
   document.head.appendChild(s);
 
-  // Registrace service workeru pro offline režim
+  // Registrace service workeru pro offline režim (PWA)
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
